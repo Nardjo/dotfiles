@@ -4,7 +4,7 @@
 
 # Clear the screen and really empty the scrollback, whatever runs underneath.
 # `clear` alone leaves tmux's own buffer intact, so tmux needs clear-history.
-# herdr and a bare terminal honour ED 3 (ESC[3J); ESC[2J alone does not.
+# A bare terminal honours ED 3 (ESC[3J); ESC[2J alone does not.
 cl() {
   clear
   if [ -n "$TMUX" ]; then

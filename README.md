@@ -27,10 +27,9 @@ written down at the bottom.
 |---|---|
 | **Ghostty** | launches straight into a multiplexer; every `Cmd` shortcut is forwarded as a tmux prefix sequence, so the same keys work over SSH |
 | **tmux** | session persistence across reboots, sesh picker, extrakto, hand-written Catppuccin status bar |
-| **herdr** | the other multiplexer: workspaces, an agent sidebar, and a socket API to drive panes from a script |
-| **mux** | one switch between the two, from Ghostty or from Raycast, in the window you are already in |
+| **mux** | Ghostty's launcher: attaches to the tmux session `main` |
 | **Neovim** | LazyVim, 34 language servers, debugger, tests, harpoon, format on save |
-| **Agent redirection** | live state of every coding agent, and automatic focus when one finishes or needs you - on both multiplexers |
+| **Agent redirection** | live state of every coding agent, and automatic focus when one finishes or needs you |
 | **pane-run** | agent commands run in a pane you can see, not in the agent's hidden shell |
 | | plus yazi, lazygit + delta, gitmux, starship, zed |
 
@@ -49,65 +48,24 @@ yourself to adopt it.
 
 Dependencies, shortcuts and troubleshooting: **[SETUP.md](SETUP.md)**.
 
-## Two multiplexers, one switch
+## Launcher
 
-Ghostty runs `~/.config/mux`, which starts tmux or herdr depending on
-`~/.config/mux.state`. `mux switch` flips the choice and ends the running
-client; the loop inside `mux` then starts the other one in the same window.
-Neither server is stopped, so tmux keeps its sessions and herdr keeps its
-workspaces.
-
-`mux/switch-mux.sh` is the Raycast Script Command for it. Add `~/dotfiles/mux`
-in Raycast under Settings > Extensions > Script Commands > Add Directory, then
-give the command a hotkey. Called with no argument, `mux` starts a
-multiplexer; any other word only reports the current one.
-
-The switch is global: the hotkey fires from outside any terminal, so there is
-no focused window to single out and every window flips at once.
+Ghostty runs `~/.config/mux`, which attaches to (or starts) the tmux session
+`main`.
 
 ## Agent redirection
 
-Both multiplexers watch your coding agents and bring you to the one that wants
+tmux watches your coding agents and bring you to the one that wants
 you: a turn that just ended, or a prompt waiting for an answer.
 
 On tmux, `tmux/agent-auto-jump.sh` reads pane options written by the agents'
-hooks. On herdr, `herdr/agent-auto-jump.py` polls `herdr agent list` and calls
-`herdr agent focus`. herdr already knows each agent's state through its own
-integrations, so nothing else has to be instrumented:
-
-```sh
-herdr integration status          # pi, omp, claude, codex, opencode, hermes...
-herdr integration install claude
-```
-
-The herdr daemon runs from a LaunchAgent, so it comes back after a reboot and
-after a crash:
-
-```sh
-launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/dev.herdr.agent-auto-jump.plist
-tail -f ~/.config/herdr/agent-auto-jump.log
-```
-
-Three details decide whether this is pleasant or infuriating:
-
-**`working -> idle` is an edge, not a state.** When a jump is held back, the
-new status must not be recorded, or the next tick compares idle to idle and
-forgets that a redirection was owed.
-
-**herdr reports both `idle` and `done` for a finished turn** - `idle` when it
-detects it on screen, `done` when an integration pushes it. Matching only one
-misses half the cases.
-
-**herdr exposes no "last time you typed" signal**, unlike tmux's
-`client_activity`. The only guard is the status of the pane you are on:
-`HOLD_WHEN_FOCUSED_IS` at the top of the script, `{"blocked"}` by default.
-Add `"working"` to never be pulled away from a running agent.
+hooks.
 
 ## Commands in a visible pane
 
 Coding agents run their shell commands out of sight. `claude/bin/pane-run`
 sends them to a real pane instead, waits for the exit code, and relays the
-output back. It handles tmux and herdr, and says so when it falls back to
+output back. It uses tmux, and says so when it falls back to
 local execution.
 
 It is wired from `claude/hooks/pane-route.cjs` for Claude Code and from
@@ -156,7 +114,7 @@ Delete the script and its two lines in `tmux.conf` to remove it.
 ## Layout
 
 ```
-ghostty/  tmux/  herdr/  mux/  nvim/  yazi/  lazygit/  bat/  starship/  gitmux/
+ghostty/  tmux/  mux/  nvim/  yazi/  lazygit/  bat/  starship/  gitmux/
 zed/  warp/  claude/  omp/
 links.conf     install.sh     SETUP.md
 ```
@@ -164,10 +122,7 @@ links.conf     install.sh     SETUP.md
 `links.conf` is the single source of truth for what gets symlinked where.
 To add an app: move its config here, add a line, run `./install.sh`.
 
-`herdr/` is linked file by file, never as a directory: the real one also holds
-sockets, logs and live session state. `claude/` and `omp/` carry only the
-pane-run wiring; the herdr agent-state hooks in those directories belong to
-`herdr integration install` and are left to it.
+`claude/` and `omp/` carry only the pane-run wiring.
 
 ## License
 

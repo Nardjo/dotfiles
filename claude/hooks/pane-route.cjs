@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Hard lock for ~/.claude/rules/pane.md: every Bash command Mirko should SEE is
 // rewritten to run inside a visible pane via bin/pane-run, whichever
-// multiplexer he is in - tmux or herdr. The runner picks the backend.
+// tmux pane he is in.
 //
 // This hook is the ONLY PreToolUse hook allowed to rewrite Bash. The docs are
 // explicit that matching hooks run in parallel and that with several
@@ -126,12 +126,12 @@ function main() {
 
   // Silence is judged on what the agent asked for, not on rtk's rewrite: rtk
   // renames commands (`cat` -> `rtk read`) and no allow list can track that.
-  const inPane = Boolean(process.env.TMUX) || process.env.HERDR_ENV === '1';
+  const inPane = Boolean(process.env.TMUX);
   const skip =
     !inPane ||
     toolInput.run_in_background === true ||
     // Addressing the multiplexer or the runner through the runner would recurse.
-    /^\s*(tmux\b|herdr\b|\S*pane-run\b)/.test(command) ||
+    /^\s*(tmux\b|\S*pane-run\b)/.test(command) ||
     isSilent(original);
 
   const finalCommand = skip ? command : `${RUNNER} ${quote(input.cwd || process.cwd())} ${quote(command)}`;

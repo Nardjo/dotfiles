@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Grok PreToolUse: run shell commands in a visible tmux/herdr pane via pane-run.
+// Grok PreToolUse: run shell commands in a visible tmux pane via pane-run.
 // Emits Grok hook JSON (decision + updatedInput). Fail-open on errors.
 'use strict';
 
@@ -80,11 +80,11 @@ function main() {
     }
   }
 
-  const inPane = Boolean(process.env.TMUX) || process.env.HERDR_ENV === '1';
+  const inPane = Boolean(process.env.TMUX);
   const skip =
     !inPane ||
     toolInput.run_in_background === true ||
-    /^\s*(tmux\b|herdr\b|\S*pane-run\b)/.test(command) ||
+    /^\s*(tmux\b|\S*pane-run\b)/.test(command) ||
     isSilent(original);
 
   const cwd = input.cwd || process.cwd();

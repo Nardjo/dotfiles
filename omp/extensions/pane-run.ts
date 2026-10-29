@@ -6,8 +6,7 @@ import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
 // rule through a PreToolUse hook while OMP enforced nothing, so the same agent
 // obeyed in one harness and drifted in the other. Same runner, same contract.
 //
-// The runner handles both multiplexers: tmux when TMUX is set, herdr when the
-// session carries HERDR_ENV. Outside either one it runs locally and says so.
+// The runner uses tmux when TMUX is set; outside tmux it runs locally and says so.
 //
 // Unlike the Claude Code version, there is no silent-read exemption: Mirko wants
 // the reads in his history too, they are part of the trail.
@@ -19,13 +18,13 @@ function quote(value: string): string {
 }
 
 // Anything already addressing a multiplexer or the runner would recurse.
-const ADDRESSES_PANE = /^\s*(tmux\b|herdr\b|\S*pane-run\b)/;
+const ADDRESSES_PANE = /^\s*(tmux\b|\S*pane-run\b)/;
 
 export default function paneRunExtension(pi: ExtensionAPI) {
 	pi.on("tool_call", async (event, ctx) => {
 		if (event.toolName !== "bash") return;
 
-		const inPane = Boolean(process.env.TMUX) || process.env.HERDR_ENV === "1";
+		const inPane = Boolean(process.env.TMUX);
 		if (!inPane) return;
 
 		const command = String(event.input?.command ?? "");
