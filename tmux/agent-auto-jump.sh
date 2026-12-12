@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Brings you to an agent the moment it wants you: a permission prompt, a
-# question, a form — or a turn that just finished. Never mid-keystroke: it waits
-# for your current pane to go quiet first, then switches. Skipped jumps retry on
-# the next tick, so you land there as soon as you pause.
+# question, a form. A finished turn does not steal focus: switch to it yourself
+# (Cmd+Shift+G / prefix+g). Never mid-keystroke: it waits for your current pane
+# to go quiet first, then switches. Skipped jumps retry on the next tick.
 #
 # A background process owns no client, so every client-scoped tmux command has
 # to name one explicitly or it silently does nothing.
@@ -53,18 +53,14 @@ while true; do
 
     att="$(tmux show-options -pqv -t "$p" @pane_attention 2>/dev/null)"
     st="$(tmux show-options -pqv -t "$p" @pane_status 2>/dev/null)"
-    # @pane_status goes briefly empty between two hook writes. Treat that as "no
-    # news" rather than a state: recording it would erase the running side of a
-    # running -> idle edge and the finished turn would go unnoticed.
     [[ -z "$st" && -z "$att" ]] && continue
 
     prev="$(prev_status "$p")"
     [[ "$prev" != "$st" ]] && log "$p: $prev -> $st (attention='$att')"
 
-    # blocked on you, or a turn that just ended (running -> idle)
+    # blocked on you only. A finished turn is not a reason to steal focus.
     wants_you=""
     [[ -n "$att" || "$st" == "waiting" ]] && wants_you="needs you"
-    [[ "$prev" == "running" && "$st" == "idle" ]] && wants_you="finished"
 
     if [[ -z "$wants_you" ]]; then
       save_status "$p" "$st"
@@ -90,10 +86,6 @@ while true; do
     last="$(tmux display-message -p -t "$client" '#{client_activity}' 2>/dev/null)"
     now="$(date +%s)"
     if [[ "$last" =~ ^[0-9]+$ ]] && ((now - last < IDLE_SECONDS)); then
-      # deliberately do NOT save the status here: `running -> idle` is a single
-      # edge, and recording it would make the next tick see idle -> idle and
-      # forget that a jump is still owed. Leaving prev alone keeps the edge live
-      # until you actually go quiet, however long that takes.
       log "hold: typed $((now - last))s ago, $p wants you ($wants_you)"
       continue
     fi

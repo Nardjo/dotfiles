@@ -180,7 +180,7 @@ writes on every Claude Code hook event (`@pane_agent`, `@pane_status`,
 | `agent-registry-sync.sh` | tags panes running `claude` every 3s, so sessions never vanish from the sidebar |
 | `agent-status-segment.sh` | status-bar counters: red for agents waiting, yellow for agents working |
 | `agent-jump-next.sh` | manual jump to the next blocked agent, cycling |
-| `agent-auto-jump.sh` | switches you automatically once your own pane goes quiet |
+| `agent-auto-jump.sh` | switches you automatically when an agent is blocked on you (not on a finished turn) |
 | `vibe-island-jump-bridge.sh` | completes the tmux jump [Vibe Island](https://vibeisland.app) starts but does not finish |
 
 All three long-running ones wait for a session instead of exiting when none

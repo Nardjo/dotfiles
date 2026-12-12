@@ -55,8 +55,9 @@ Ghostty runs `~/.config/mux`, which attaches to (or starts) the tmux session
 
 ## Agent redirection
 
-tmux watches your coding agents and bring you to the one that wants
-you: a turn that just ended, or a prompt waiting for an answer.
+tmux watches your coding agents and bring you to the one that is
+blocked on you (permission prompt, question). A finished turn does not steal
+focus: switch to it yourself (`Cmd+Shift+G` / prefix+g, or the picker).
 
 On tmux, `tmux/agent-auto-jump.sh` reads pane options written by the agents'
 hooks.

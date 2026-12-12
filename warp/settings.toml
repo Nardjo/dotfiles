@@ -18,9 +18,10 @@ nld_in_terminal_enabled = false
 [agents.warp_agent.other]
 should_render_use_agent_toolbar_for_user_commands = false
 should_show_oz_updates_in_zero_state = false
-show_conversation_history = false
-show_agent_notifications = false
+show_conversation_history = true
+show_agent_notifications = true
 agent_attribution_enabled = false
+usage_display_unit = "dollars"
 
 [agents.warp_agent.active_ai]
 enabled = true
@@ -121,7 +122,7 @@ selected_system_themes = {
   },
   light = "light",
 }
-system_theme = true
+system_theme = false
 
 [appearance.cursor]
 cursor_display_type = "bar"
@@ -207,6 +208,9 @@ agent_mode_codebase_context_auto_indexing = true
 open_file_layout = "new_tab"
 open_file_editor = { external_editor = "zed" }
 open_code_panels_file_editor = { external_editor = "zed" }
+show_code_review_button = true
+show_project_explorer = true
+show_global_search = true
 
 [warpify]
 
@@ -241,7 +245,7 @@ vim_status_bar = true
 
 [general]
 show_warning_before_quitting = false
-default_session_mode = "terminal"
+default_session_mode = "agent"
 
 [workflows]
 show_global_workflows_in_universal_search = true
@@ -251,3 +255,6 @@ ctrl_tab_behavior_setting = "activate_prev_next_tab"
 
 [account]
 is_settings_sync_enabled = true
+
+[warp_drive]
+enabled = false
